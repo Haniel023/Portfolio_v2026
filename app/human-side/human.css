@@ -1,0 +1,382 @@
+.human {
+  min-height: 100svh;
+  padding-bottom: 5rem;
+}
+/* No shrinking nav on these pages, so no slot to fill */
+.human > main::before,
+.studio > main::before {
+  content: none;
+}
+.human-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem var(--gutter);
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+.human-nav a:last-child {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.human-nav a:last-child:hover {
+  color: var(--forest);
+  text-decoration-style: wavy;
+}
+.human-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.5rem, 6vh, 5rem) var(--gutter) clamp(2rem, 6vh, 4rem);
+}
+.human-head p {
+  margin-top: 0.7em;
+  font-size: clamp(1.35rem, 1.8vw, 2.4rem);
+  line-height: 1.35;
+}
+.human-head .drawing {
+  flex: none;
+  width: clamp(7rem, 17vw, 20rem);
+  rotate: 4deg;
+}
+
+/* Filter */
+.wall-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0 var(--gutter);
+}
+.wall-filter button {
+  padding: 0.35em 0.95em 0.45em;
+  border: 3px solid var(--ink);
+  border-radius: var(--wonky);
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 1.3vw, 1.7rem);
+  line-height: 1.1;
+  cursor: pointer;
+}
+.wall-filter button:hover {
+  background: var(--sand);
+}
+.wall-filter button[aria-pressed="true"] {
+  background: var(--crayon-yellow);
+}
+
+/* Wall */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(19rem, 24vw)), 1fr));
+  align-items: center;
+  gap: clamp(3rem, 4.5vw, 6rem) clamp(2rem, 4vw, 5rem);
+  padding: clamp(3rem, 7vh, 5rem) var(--gutter);
+  list-style: none;
+}
+.wall > li > a {
+  display: block;
+  transition: rotate 0.25s, translate 0.25s;
+}
+.wall > li:nth-child(3n + 1) > a {
+  rotate: -1.4deg;
+}
+.wall > li:nth-child(3n + 2) > a {
+  rotate: 1deg;
+}
+.wall > li > a:hover {
+  rotate: 0deg;
+  translate: 0 -4px;
+}
+.wall h2 {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 2.1vw, 3rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.wall img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.card-foot {
+  margin-top: 0.9rem;
+  text-align: center;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+}
+/* Kwento: a page out of a notebook */
+.card-story {
+  --row: 2.1rem;
+  padding: 2.4rem 1.6rem 1.8rem 3.4rem;
+  background:
+    linear-gradient(90deg, transparent 2.6rem, rgb(203 142 89 / 0.75) 2.6rem calc(2.6rem + 2px), transparent calc(2.6rem + 2px)),
+    repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), rgb(46 98 64 / 0.24) calc(var(--row) - 1px) var(--row)),
+    var(--card);
+}
+.card-story h2 {
+  margin-bottom: 0.6rem;
+}
+.card-story img {
+  margin: 0.8rem 0;
+  max-height: 16rem;
+  object-fit: cover;
+}
+.card-story p {
+  font-size: 1.28rem;
+  line-height: var(--row);
+}
+/* Poem: a sticky note */
+.card-poem {
+  padding: 2rem 1.6rem 2.2rem;
+  text-align: center;
+  background: linear-gradient(transparent 82%, rgb(56 33 15 / 0.07)), var(--crayon-yellow);
+  border-radius: 2px 2px 40px 3px / 2px 2px 12px 3px;
+  box-shadow: 0 14px 22px -14px rgb(56 33 15 / 0.5);
+}
+.card-poem p {
+  margin-top: 0.8rem;
+  max-height: 13rem;
+  overflow: hidden;
+  font-size: 1.28rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+/* Photos: polaroids */
+.card-photos {
+  position: relative;
+}
+.card-photos .sheet {
+  padding: 4% 4% 0;
+}
+.card-photos h2 {
+  padding: 0.5em 0.2em 0.6em;
+  text-align: center;
+}
+.card-photos img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.card-photos.is-stack::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  rotate: 4deg;
+  background: var(--card);
+  box-shadow: 0 8px 20px -10px rgb(56 33 15 / 0.5);
+}
+/* Video: a strip of film */
+.film,
+.post-film {
+  position: relative;
+  padding-inline: 2rem;
+  background:
+    repeating-linear-gradient(transparent 0 0.55rem, var(--paper) 0.55rem 1.25rem, transparent 1.25rem 1.8rem) 0.6rem 0 / 0.8rem 100% no-repeat,
+    repeating-linear-gradient(transparent 0 0.55rem, var(--paper) 0.55rem 1.25rem, transparent 1.25rem 1.8rem) calc(100% - 0.6rem) 0 / 0.8rem 100% no-repeat,
+    var(--ink);
+  border-radius: 4px 7px 5px 6px;
+}
+.film {
+  aspect-ratio: 16 / 10;
+}
+.film img {
+  position: absolute;
+  inset: 0 2rem !important; /* next/image sets its own */
+  width: calc(100% - 4rem) !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+.film svg {
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  margin: auto;
+  overflow: visible;
+  fill: var(--crayon-yellow);
+  stroke: var(--ink);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: scale 0.2s;
+}
+a:hover .film svg {
+  scale: 1.1;
+}
+.card-video h2 {
+  margin-top: 0.9rem;
+  text-align: center;
+}
+.wall-empty {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 3rem var(--gutter) 6rem;
+  text-align: center;
+  font-size: clamp(1.4rem, 1.7vw, 2.2rem);
+}
+.wall-empty .drawing {
+  width: 11rem;
+}
+
+/* ── One post ── */
+.post {
+  display: grid;
+  justify-items: center;
+  gap: clamp(2.5rem, 6vh, 4rem);
+  padding: clamp(1.5rem, 5vh, 4rem) var(--gutter) 2rem;
+}
+.post-head {
+  display: grid;
+  justify-items: center;
+  gap: 1.2rem;
+  max-width: 78rem;
+  text-align: center;
+}
+.post-head .crayon-text {
+  justify-content: center;
+  font-size: clamp(2.5rem, 5.4vw, 7.5rem);
+}
+.post-head .crayon-text.is-plain {
+  font-size: clamp(2.8rem, 5.6vw, 7.5rem);
+  overflow-wrap: anywhere;
+}
+.post-head p {
+  font-size: clamp(1.25rem, 1.4vw, 1.8rem);
+  color: var(--ink-soft);
+}
+.post-text {
+  width: 100%;
+  max-width: 36em;
+  font-size: clamp(1.35rem, 1.45vw, 1.95rem);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+.post-text p {
+  white-space: pre-line;
+}
+.post-text > p:first-child {
+  display: flow-root;
+}
+.post-text p + p {
+  margin-top: 1.1em;
+}
+.is-story .post-text > p:first-child::first-letter {
+  float: left;
+  padding: 0.06em 0.1em 0 0;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 3.9em;
+  line-height: 0.74;
+  color: var(--forest);
+}
+.post-poem {
+  max-width: 100%;
+  padding: clamp(2.5rem, 5vw, 5rem) clamp(1.5rem, 6vw, 6rem);
+  font-size: clamp(1.35rem, 1.6vw, 2.2rem);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  rotate: -0.6deg;
+}
+.post-film {
+  width: min(100%, 64rem);
+  padding-block: 0.7rem;
+}
+.post-film > * {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #1d1108;
+}
+.post-film.is-tall {
+  width: min(100%, 27rem);
+}
+.post-film.is-tall > * {
+  aspect-ratio: 9 / 16;
+}
+.post-photos {
+  width: 100%;
+  max-width: 84rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem) clamp(1.5rem, 3vw, 3rem);
+}
+.post-photos.is-single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 46rem;
+}
+.post-photos figure {
+  padding: 2.5%;
+}
+.post-photos figure:nth-child(odd) {
+  rotate: -0.8deg;
+}
+.post-photos figure:nth-child(even) {
+  rotate: 0.8deg;
+}
+.post-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.post-photos figcaption {
+  padding: 0.5em 0.3em 0.1em;
+  text-align: center;
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 1.5vw, 2rem);
+  line-height: 1.2;
+}
+.heart {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 2rem 1rem;
+  font-size: 1.3rem;
+}
+.heart button {
+  width: 6.5rem;
+  cursor: pointer;
+  transition: scale 0.2s;
+}
+.heart button:hover {
+  scale: 1.07;
+}
+.heart svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.heart .heart-fill {
+  stroke: var(--clay);
+  stroke-width: 20;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 0.7s linear, opacity 0.05s;
+}
+.heart [aria-pressed="true"] .heart-fill {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+@media (max-width: 700px) {
+  .human-head {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .post-photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

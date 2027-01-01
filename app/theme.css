@@ -1,0 +1,41 @@
+/* Site palette, fonts and paper. Kept apart from globals.css because the dev
+   server does not always hot-reload the Tailwind entry file. */
+:root {
+  --paper: #f7f1e3;
+  --card: #fffdf6;
+  --ink: #38210f; /* bark brown, used for all text */
+  --ink-soft: #6e5743;
+  --forest: #2e6240; /* strong accent */
+
+  /* The crayon box: clay to sage. The nav and the ribbon use them in this order.
+     All are light enough for --ink to stay readable on top. */
+  --clay: #cb8e59;
+  --sand: #dfb585;
+  --crayon-yellow: #ecc955;
+  --fern: #b8c983;
+  --sage: #94ad5e;
+
+  --sans: var(--font-archivo), system-ui, sans-serif;
+  --hand: var(--font-gaegu), "Comic Sans MS", cursive; /* headings and labels */
+  --note: var(--font-patrick), "Comic Sans MS", cursive; /* longer text */
+
+  /* Paper-coloured specks that go over crayon marks. Raise the last number
+     (towards -3) for more grain, lower it (towards -5) for more solid colour. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5 .62' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .965 0 0 0 0 .94 0 0 0 0 .885 4.5 0 0 0 -3.05'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23g)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .13' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .44 0 0 0 0 .33 0 0 0 0 .2 .22 0 0 0 -.082'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23p)'/%3E%3C/svg%3E");
+  /* One hand-drawn horizontal line, stretched to fit */
+  --line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4C70 1 130 6 210 3S360 6 430 4 540 2 599 5' fill='none' stroke='%2338210f' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* Uneven corners that make a border look drawn by hand */
+  --wonky: 255px 18px 225px 20px / 20px 225px 18px 255px;
+}
+
+/* No visible scrollbars on any page, or on anything that scrolls inside one.
+   Everything still scrolls by wheel, touch and keyboard. */
+*,
+*::before,
+*::after {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}

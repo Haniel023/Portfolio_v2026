@@ -1,66 +1,67 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
 import type { ProfileData } from "@/lib/content";
-import JethDevLogo from "@/components/JethDevLogo";
+import { cn } from "@/lib/utils";
+import JethDevLogo from "./JethDevLogo";
 
-const navLinks = [
-  { href: "#about", label: "About" },
-  { href: "#projects", label: "Projects" },
-  { href: "#experience", label: "Experience" },
-  { href: "#skills", label: "Skills" },
-  { href: "#contact", label: "Contact" },
+const LINKS = [
+  { id: "about", label: "About", color: "var(--clay)" },
+  { id: "projects", label: "Projects", color: "var(--sand)" },
+  { id: "experience", label: "Experience", color: "var(--crayon-yellow)" },
+  { id: "skills", label: "Skills", color: "var(--fern)" },
+  { id: "contact", label: "Contact", color: "var(--sage)" },
 ];
 
-interface NavbarProps {
-  profile: ProfileData;
-}
+export default function Navbar({ profile }: { profile: ProfileData }) {
+  const nav = useRef<HTMLElement>(null);
+  const [stuck, setStuck] = useState(false);
+  const [active, setActive] = useState("");
 
-export default function Navbar({ profile }: NavbarProps) {
-  const pathname = usePathname();
+  useEffect(() => {
+    const sync = () => {
+      const el = nav.current;
+      if (!el) return;
+      setStuck(el.getBoundingClientRect().top <= 1);
+      const line = window.innerHeight * 0.45;
+      let current = "";
+      for (const { id } of LINKS) {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= line) current = id;
+      }
+      setActive(current);
+    };
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
 
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="fixed top-0 left-0 right-0 z-50"
-    >
-      <div className="mx-auto max-w-6xl px-6 py-4">
-        <nav className="flex items-center justify-between rounded-2xl border border-white/10 bg-zinc-900/80 px-6 py-3 backdrop-blur-xl">
-          <Link href="/" className="hover:opacity-80 transition-opacity">
-            <JethDevLogo size="sm" />
-          </Link>
-
-          <ul className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className={cn(
-                    "px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200",
-                    pathname === link.href
-                      ? "bg-white/10 text-white"
-                      : "text-zinc-400 hover:text-white hover:bg-white/5"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <a
-            href={`mailto:${profile.email}`}
-            className="hidden md:inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500 transition-colors"
-          >
-            Hire me
-          </a>
-        </nav>
-      </div>
-    </motion.header>
+    <nav ref={nav} className={cn("nav", stuck && "is-stuck")} aria-label="Sections">
+      <a href="#top" className="nav-side nav-logo" aria-label="Back to the cover" tabIndex={stuck ? 0 : -1}>
+        <JethDevLogo size="sm" />
+      </a>
+      <ul className="nav-links">
+        {LINKS.map(({ id, label, color }) => (
+          <li key={id}>
+            <a
+              href={`#${id}`}
+              className={cn("nav-link", stuck && active === id && "is-active")}
+              aria-current={stuck && active === id ? "true" : undefined}
+              style={{ ["--c" as string]: color }}
+            >
+              <span>{label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={`mailto:${profile.email}`} className="nav-side nav-hire" tabIndex={stuck ? 0 : -1}>
+        <span>Hire me</span>
+      </a>
+    </nav>
   );
 }

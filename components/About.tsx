@@ -1,59 +1,60 @@
-"use client";
-
-import AnimateIn from "./AnimateIn";
-import { MapPin, Coffee, Code2 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import type { ProfileData } from "@/lib/content";
+import CrayonText from "./CrayonText";
+import Drawing from "./Drawing";
+import { EXTRAS } from "./doodles";
 
-interface AboutProps {
-  profile: ProfileData;
-}
-
-export default function About({ profile }: AboutProps) {
+export default function About({ profile }: { profile: ProfileData }) {
   const facts = [
-    { icon: MapPin, label: "Based in", value: profile.location },
-    { icon: Code2, label: "Craft", value: profile.title },
-    { icon: Coffee, label: "Fuel", value: "Lots of coffee" },
+    { label: "Based in", value: profile.location },
+    { label: "Craft", value: profile.title },
+    { label: "Fuel", value: "Lots of coffee" },
   ];
 
   return (
-    <section id="about" className="py-24 px-6">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <AnimateIn direction="right">
-            <p className="text-xs font-semibold tracking-widest uppercase text-violet-400 mb-4">
-              About
-            </p>
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
-              I build things that live on the internet.
-            </h2>
-            <p className="text-zinc-400 leading-relaxed mb-8">{profile.bio}</p>
-            <a
-              href={`mailto:${profile.email}`}
-              className="inline-flex items-center gap-2 text-sm font-medium text-violet-400 hover:text-violet-300 transition-colors group"
-            >
-              Let&apos;s talk
-              <span className="group-hover:translate-x-1 transition-transform">→</span>
-            </a>
-          </AnimateIn>
+    <section id="about" className="spread rail-left">
+      <CrayonText
+        parts={[
+          { text: "I build things that" },
+          { text: "live", mark: "var(--clay)" },
+          { text: "on the" },
+          { text: "internet.", mark: "var(--fern)" },
+        ]}
+      />
 
-          <AnimateIn direction="left" delay={0.15}>
-            <div className="grid grid-cols-1 gap-4">
-              {facts.map(({ icon: Icon, label, value }) => (
-                <div
-                  key={label}
-                  className="flex items-center gap-4 rounded-2xl border border-white/8 bg-zinc-900/60 p-5 backdrop-blur-sm"
-                >
-                  <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-violet-600/15 border border-violet-500/20">
-                    <Icon className="w-5 h-5 text-violet-400" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-zinc-500">{label}</p>
-                    <p className="text-sm font-semibold text-white">{value}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </AnimateIn>
+      <div className="about-grid">
+        <div className="portrait">
+          <figure className="sheet tape">
+            <Image
+              src="/portrait.jpg"
+              alt={`Portrait of ${profile.name}`}
+              width={1086}
+              height={1448}
+              sizes="(max-width: 800px) 80vw, 30vw"
+            />
+            <figcaption>that&apos;s me!</figcaption>
+          </figure>
+          <Drawing strokes={EXTRAS.star} className="portrait-star" />
+          <Drawing strokes={EXTRAS.coffee} className="portrait-coffee" />
+        </div>
+
+        <div>
+          <p className="about-bio">{profile.bio}</p>
+          <dl className="facts">
+            {facts.map(({ label, value }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="about-human">
+            <Link href="/human-side" className="btn btn-ink">
+              Know my human side
+            </Link>
+            <Drawing strokes={EXTRAS.flower} />
+          </div>
         </div>
       </div>
     </section>

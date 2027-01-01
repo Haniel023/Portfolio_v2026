@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, Gaegu, Patrick_Hand } from "next/font/google";
 import "./globals.css";
+import "./theme.css";
 import { getContent } from "@/lib/content";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
+const patrick = Patrick_Hand({ variable: "--font-patrick", subsets: ["latin"], weight: "400" });
+
+const gaegu = Gaegu({ variable: "--font-gaegu", subsets: ["latin"], weight: "700" });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { profile } = getContent();
+  const { profile } = await getContent();
   return {
     title: {
       default: `Jeth.Dev — ${profile.title}`,
@@ -24,10 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {children}
-      </body>
+    <html lang="en" className={`${archivo.variable} ${patrick.variable} ${gaegu.variable}`}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
