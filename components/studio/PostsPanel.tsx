@@ -4,7 +4,7 @@ import { useState } from "react";
 import PostView from "@/components/human/PostView";
 import { POST_TYPES, formatDay, parseVideo, slugify, typeLabel, type Post, type PostType } from "@/lib/posts";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import { Field, RowTools, UploadButton } from "./fields";
+import { Field, PhotosField } from "./fields";
 import { refreshPages } from "./refresh";
 import { removeUnused } from "./upload";
 
@@ -144,7 +144,7 @@ export default function PostsPanel({ posts, onPosts, onDirty, notify }: PostsPan
     setDraft(next);
     setSaved(next);
     onDirty(false);
-    const fresh = await refreshPages("/human-side", `/human-side/${post.slug}`);
+    const fresh = await refreshPages("/", "/stories", `/stories/${post.slug}`);
     notify(
       !fresh && published
         ? "Saved, but the public page may take up to an hour to update."
@@ -163,7 +163,7 @@ export default function PostsPanel({ posts, onPosts, onDirty, notify }: PostsPan
     await removeUnused([...(saved?.photos ?? []), ...draft.photos], []);
     onPosts(posts.filter((p) => p.id !== draft.id));
     open(null);
-    await refreshPages("/human-side", `/human-side/${draft.slug}`);
+    await refreshPages("/", "/stories", `/stories/${draft.slug}`);
     notify("Deleted.");
   };
 
@@ -177,7 +177,7 @@ export default function PostsPanel({ posts, onPosts, onDirty, notify }: PostsPan
   return (
     <>
       <div className="bar">
-        <button type="button" className="link" onClick={leave}>
+        <button type="button" className="link" disabled={busy} onClick={leave}>
           Back to all posts
         </button>
         <span className={draft.published ? "badge is-live" : "badge"}>{draft.published ? "Published" : "Draft"}</span>
@@ -185,7 +185,7 @@ export default function PostsPanel({ posts, onPosts, onDirty, notify }: PostsPan
           {preview ? "Keep editing" : "Preview"}
         </button>
         {draft.published && (
-          <a href={`/human-side/${draft.slug}`} target="_blank" rel="noopener noreferrer">
+          <a href={`/stories/${draft.slug}`} target="_blank" rel="noopener noreferrer">
             See it live
           </a>
         )}
@@ -241,38 +241,13 @@ export default function PostsPanel({ posts, onPosts, onDirty, notify }: PostsPan
             onChange={(body) => set({ body })}
             hint={draft.type === "poem" ? "Line breaks and spaces stay exactly as you type them." : "Leave an empty line between paragraphs."}
           />
-          <div className="field">
-            <span>Photos</span>
-            {draft.photos.length > 0 && (
-              <ul className="photo-list">
-                {draft.photos.map((photo, i) => (
-                  <li key={photo.url}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo.url} alt="" />
-                    <Field
-                      label={`Caption ${i + 1}`}
-                      value={photo.caption ?? ""}
-                      onChange={(caption) =>
-                        set({ photos: draft.photos.map((p, j) => (j === i ? { ...p, caption } : p)) })
-                      }
-                    />
-                    <RowTools items={draft.photos} index={i} onChange={(photos) => set({ photos })} name={`photo ${i + 1}`} />
-                  </li>
-                ))}
-              </ul>
-            )}
-            <UploadButton
-              label="Add photos"
-              folder="posts"
-              multiple
-              onDone={(added) => {
-                // Uploading takes a while, so build on the latest draft
-                setDraft((d) => d && { ...d, photos: [...d.photos, ...added] });
-                onDirty(true);
-              }}
-            />
-            {draft.type === "video" && <small>The first photo becomes the video’s cover.</small>}
-          </div>
+          <PhotosField
+            label="Photos"
+            folder="posts"
+            photos={draft.photos}
+            onChange={(photos) => set({ photos })}
+            hint={draft.type === "video" ? "The first photo becomes the video’s cover." : undefined}
+          />
         </section>
       )}
 

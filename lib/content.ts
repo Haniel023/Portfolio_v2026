@@ -54,7 +54,21 @@ export interface SkillGroup {
   skills: string[];
 }
 
+/** Everything on the scrapbook, which is the home page. */
+export interface PersonalData {
+  nickname: string;
+  /** The hello letter; an empty line starts a new paragraph */
+  hello: string;
+  /** Picture on the cover and the hello page. Without one, the work portrait is used. */
+  portrait: Media | null;
+  /** Slumbook rows. The ones without an answer stay off the page. */
+  slumbook: { question: string; answer: string }[];
+  favorites: string[];
+  snapshots: Media[];
+}
+
 export interface PortfolioContent {
+  personal: PersonalData;
   profile: ProfileData;
   skills: SkillGroup[];
   projects: Project[];
@@ -68,15 +82,18 @@ export function getSeedContent(): PortfolioContent {
   return JSON.parse(raw) as PortfolioContent;
 }
 
-/** Everything on the portfolio page and the resume. */
+/** Content saved by an older version of the studio can miss newer parts. */
+export const withDefaults = (saved: Partial<PortfolioContent>): PortfolioContent => ({ ...getSeedContent(), ...saved });
+
+/** Everything on the scrapbook, the work page and the resume. */
 export const getContent = cache(async (): Promise<PortfolioContent> => {
   if (!isConfigured) return getSeedContent();
   return readPublic(
-    "the portfolio",
+    "the site content",
     async () => {
       const { data, error } = await supabasePublic().from("site_content").select("data").eq("id", "main").maybeSingle();
       if (error) throw error;
-      return (data?.data as PortfolioContent | undefined) ?? getSeedContent();
+      return data ? withDefaults(data.data as Partial<PortfolioContent>) : getSeedContent();
     },
     getSeedContent
   );

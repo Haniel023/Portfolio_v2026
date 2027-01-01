@@ -28,7 +28,7 @@ export default function Footer({ profile }: { profile: ProfileData }) {
         <p>
           &copy; {new Date().getFullYear()} {profile.name}. All rights reserved.
         </p>
-        <Link href="/human-side">My human side</Link>
+        <Link href="/">My scrapbook</Link>
         <a href="#top">Back to the top</a>
         <Drawing strokes={EXTRAS.me} className="colophon-me" />
       </div>

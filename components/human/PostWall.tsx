@@ -83,7 +83,7 @@ export default function PostWall({ posts }: { posts: Post[] }) {
       <ul className="wall">
         {shown.map((post) => (
           <li key={post.id}>
-            <Link href={`/human-side/${post.slug}`}>
+            <Link href={`/stories/${post.slug}`}>
               <CardFace post={post} />
               <p className="card-foot">
                 {typeLabel(post.type)}, {formatDay(post.post_date)}

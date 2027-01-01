@@ -50,7 +50,7 @@ export default function About({ profile }: { profile: ProfileData }) {
             ))}
           </dl>
           <div className="about-human">
-            <Link href="/human-side" className="btn btn-ink">
+            <Link href="/" className="btn btn-ink">
               Know my human side
             </Link>
             <Drawing strokes={EXTRAS.flower} />

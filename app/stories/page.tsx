@@ -10,12 +10,12 @@ export const revalidate = 3600;
 
 const description = "Kwento, poems, photos and videos from my life outside work.";
 export const metadata: Metadata = {
-  title: "My human side",
+  title: "My stories",
   description,
-  openGraph: { title: "My human side", description, type: "website" },
+  openGraph: { title: "My stories", description, type: "website" },
 };
 
-export default async function HumanSide() {
+export default async function Stories() {
   const posts = await getPosts();
   return (
     <>
@@ -23,7 +23,7 @@ export default async function HumanSide() {
       <main>
         <header className="human-head">
           <div>
-            <CrayonText as="h1" parts={[{ text: "My" }, { text: "human", mark: "var(--clay)" }, { text: "side" }]} />
+            <CrayonText as="h1" parts={[{ text: "My" }, { text: "stories", mark: "var(--clay)" }]} />
             <p>{description}</p>
           </div>
           <Drawing strokes={EXTRAS.me} />
