@@ -1,19 +1,19 @@
 import Link from "next/link";
+import CrayonText from "@/components/CrayonText";
+import Drawing from "@/components/Drawing";
+import { EXTRAS } from "@/components/doodles";
+import "./(site)/doodle.css";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
-      <p className="text-7xl font-bold gradient-text-violet mb-4">404</p>
-      <h1 className="text-2xl font-bold text-white mb-3">Page not found</h1>
-      <p className="text-zinc-400 mb-8">
-        The page you&apos;re looking for doesn&apos;t exist.
-      </p>
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 transition-colors"
-      >
+    <main className="mag lost">
+      <Drawing strokes={EXTRAS.cat} className="lost-cat" />
+      <CrayonText as="h1" parts={[{ text: "404", mark: "var(--crayon-yellow)" }]} />
+      <h2>Page not found</h2>
+      <p>The cat looked everywhere. This page doesn&apos;t exist.</p>
+      <Link href="/" className="btn btn-ink">
         Go home
       </Link>
-    </div>
+    </main>
   );
 }

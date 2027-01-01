@@ -1,167 +1,227 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, ArrowDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import type { ProfileData } from "@/lib/content";
-import { useSingleTypewriter, useCyclingTypewriter } from "@/hooks/useTypewriter";
+import Crayon from "./Crayon";
+import { LETTERS, SLOTS } from "./doodles";
 
-interface HeroProps {
-  profile: ProfileData;
-}
+const PITCH = 112;
 
-const CYCLING_ROLES = [
-  "Full Stack Developer",
-  "System Engineer",
-  "Problem Solver",
-  "Web Developer",
-];
+export default function Hero({ profile }: { profile: ProfileData }) {
+  const root = useRef<HTMLDivElement>(null);
+  const crayonA = useRef<HTMLDivElement>(null);
+  const crayonB = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  const [paused, setPaused] = useState(false);
+  const name = profile.name.split(" ")[0].toUpperCase();
 
-export default function Hero({ profile }: HeroProps) {
-  const firstName = profile.name.split(" ")[0]; // "Jether"
+  const toggle = () => {
+    pausedRef.current = !paused;
+    setPaused(!paused);
+  };
 
-  // Types first name once after a short delay
-  const { displayed: typedName, showCursor: nameCursor } = useSingleTypewriter(
-    firstName,
-    90,
-    700
-  );
+  useEffect(() => {
+    const el = root.current;
+    // With reduced motion the CSS shows the finished drawing and nothing moves.
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let stopped = false;
 
-  // Cycles through roles in the badge, starts after the name is done typing (~2s)
-  const { displayed: typedRole, showCursor: roleCursor } = useCyclingTypewriter(
-    CYCLING_ROLES,
-    { typingSpeed: 70, deletingSpeed: 40, pauseAfterType: 2400, startDelay: 1800 }
-  );
+    /** Calls `frame` with 0 to 1 over `ms`, standing still while paused or off screen. */
+    const run = (ms: number, frame: (t: number) => void = () => {}) =>
+      new Promise<void>((resolve) => {
+        let spent = 0;
+        let last = performance.now();
+        const step = (now: number) => {
+          if (stopped) return;
+          const waiting = pausedRef.current || window.scrollY > window.innerHeight;
+          // Capped, so a background tab doesn't jump ahead when it comes back.
+          if (!waiting) spent += Math.min(50, now - last);
+          last = now;
+          const t = Math.min(1, spent / ms);
+          if (!waiting) frame(t);
+          if (t < 1) requestAnimationFrame(step);
+          else resolve();
+        };
+        requestAnimationFrame(step);
+      });
 
-  const socialLinks = [
-    { icon: Github, href: profile.github, label: "GitHub", show: !!profile.github },
-    { icon: Linkedin, href: profile.linkedin, label: "LinkedIn", show: !!profile.linkedin },
-    { icon: Mail, href: `mailto:${profile.email}`, label: "Email", show: !!profile.email },
-  ].filter((l) => l.show);
+    const at = new Map<HTMLElement, { x: number; y: number }>();
+    const place = (crayon: HTMLElement, x: number, y: number, tilt = 0) => {
+      at.set(crayon, { x, y });
+      crayon.style.transform = `translate(${x}px, ${y}px) rotate(${32 + tilt}deg)`;
+    };
+    /** A point on a path, in pixels from the corner of the cover */
+    const locate = (path: SVGPathElement, length: number) => {
+      const p = path.getPointAtLength(length);
+      const m = path.getScreenCTM();
+      const box = el.getBoundingClientRect();
+      if (!m) return { x: 0, y: 0 };
+      return { x: m.a * p.x + m.c * p.y + m.e - box.left, y: m.b * p.x + m.d * p.y + m.f - box.top };
+    };
+
+    const draw = async (crayon: HTMLElement, path: SVGPathElement, pace: number) => {
+      const length = path.getTotalLength();
+      const from = at.get(crayon) ?? { x: el.clientWidth / 2, y: el.clientHeight };
+      const to = locate(path, 0);
+      const far = Math.hypot(to.x - from.x, to.y - from.y);
+      crayon.style.color = path.getAttribute("stroke") ?? "";
+      crayon.style.opacity = "1";
+      if (far > 4) {
+        await run(Math.min(650, 70 + far * 0.9), (t) => {
+          const e = t * t * (3 - 2 * t);
+          const lift = Math.sin(t * Math.PI) * Math.min(40, far * 0.15);
+          place(crayon, from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - lift);
+        });
+      }
+      path.style.strokeDasharray = `${length} ${length + 20}`;
+      path.style.strokeDashoffset = String(length);
+      path.style.opacity = "1";
+      await run(Math.max(70, Math.min(1500, length * pace)), (t) => {
+        path.style.strokeDashoffset = String(length * (1 - t));
+        const p = locate(path, length * t);
+        place(crayon, p.x, p.y, Math.sin(t * length * 0.03) * 4);
+      });
+      path.style.strokeDasharray = "none";
+    };
+
+    const pathsIn = (node: Element) => [...node.querySelectorAll<SVGPathElement>("path")];
+    const reset = (node: Element) =>
+      pathsIn(node).forEach((p) => {
+        p.style.opacity = "0";
+      });
+    const sketch = async (crayon: HTMLElement, node: Element, pace: number) => {
+      for (const path of pathsIn(node)) await draw(crayon, path, pace);
+    };
+    const putDown = async (crayon: HTMLElement) => {
+      const from = at.get(crayon);
+      if (!from) return;
+      await run(500, (t) => {
+        crayon.style.opacity = String(1 - t);
+        place(crayon, from.x + t * 30, from.y + t * 40);
+      });
+      at.delete(crayon);
+    };
+
+    const perform = async () => {
+      const a = crayonA.current!;
+      const b = crayonB.current!;
+      el.querySelectorAll("[data-draw]").forEach(reset);
+      await document.fonts.ready;
+
+      // Small screens hide some slots
+      const slots = [...el.querySelectorAll<HTMLElement>("[data-slot]")].filter((s) => s.offsetWidth > 0);
+      const showing = slots.map(() => 0);
+      const queue = slots.map((_, i) => i);
+      const art = (i: number) => slots[i].querySelectorAll("[data-draw]")[showing[i]];
+
+      // Opening: one crayon writes the name while the other starts on the doodles.
+      const helpOut = async (crayon: HTMLElement) => {
+        for (let i = queue.shift(); i !== undefined; i = queue.shift()) await sketch(crayon, art(i), 1.15);
+      };
+      const writeName = async () => {
+        await run(250);
+        await sketch(a, el.querySelector("[data-name]")!, 2);
+        await helpOut(a);
+        await putDown(a);
+      };
+      const firstDoodles = async () => {
+        await run(900);
+        await helpOut(b);
+        await putDown(b);
+      };
+      await Promise.all([writeName(), firstDoodles()]);
+
+      // After that, one drawing at a time is rubbed out and replaced.
+      for (let n = 0; !stopped; n = (n + 3) % slots.length) {
+        await run(1800);
+        const node = art(n) as SVGElement;
+        await run(600, (t) => {
+          node.style.opacity = String(1 - t);
+        });
+        reset(node);
+        node.style.opacity = "1";
+        showing[n] = 1 - showing[n];
+        await sketch(n % 2 ? b : a, art(n), 2.4);
+        await putDown(n % 2 ? b : a);
+      }
+    };
+    perform();
+
+    return () => {
+      stopped = true;
+    };
+  }, [name]);
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center px-6 pt-24 overflow-hidden">
-      {/* Backgrounds */}
-      <div className="absolute inset-0 grid-bg pointer-events-none" />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-violet-600/10 blur-[100px] pointer-events-none" />
-      <div className="absolute top-2/3 left-1/4 w-[300px] h-[300px] rounded-full bg-cyan-500/8 blur-[80px] pointer-events-none" />
+    <header className="cover doodle-cover" ref={root}>
+      <h1 className="sr-only">
+        {profile.name}, {profile.title}
+      </h1>
 
-      <div className="relative z-10 max-w-4xl mx-auto text-center">
-
-        {/* Availability badge */}
-        {profile.availableForWork && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="inline-flex items-center gap-2 mb-8 rounded-full border border-lime-500/30 bg-lime-500/10 px-4 py-1.5 text-xs font-medium text-lime-400"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-lime-400" />
-            </span>
-            Available for work
-          </motion.div>
-        )}
-
-        {/* Name with typewriter on first name */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="text-5xl md:text-7xl font-bold tracking-tight mb-6"
-        >
-          Hey, I&apos;m{" "}
-          <span className="gradient-text-violet inline-block min-w-[2ch]">
-            {typedName}
-            <span
-              className="inline-block w-0.75 h-[0.85em] ml-0.5 align-middle rounded-sm bg-violet-400 transition-opacity"
-              style={{ opacity: nameCursor ? 1 : 0 }}
-            />
-          </span>
-        </motion.h1>
-
-        {/* Cycling role badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.35 }}
-          className="inline-flex items-center gap-2 mb-6 rounded-xl border border-white/10 bg-white/5 px-5 py-2 min-w-64 justify-center"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0" />
-          <span className="text-sm font-medium text-zinc-300 min-h-5">
-            {typedRole}
-            <span
-              className="inline-block w-0.5 h-[0.8em] ml-0.5 align-middle rounded-sm bg-zinc-400 transition-opacity"
-              style={{ opacity: roleCursor ? 1 : 0 }}
-            />
-          </span>
-        </motion.div>
-
-        {/* Tagline */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="text-lg md:text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed"
-        >
-          {profile.tagline}
-        </motion.p>
-
-        {/* CTA buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="flex flex-wrap items-center justify-center gap-4 mb-12"
-        >
-          <a
-            href="#projects"
-            className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-500 transition-colors"
-          >
-            View my work
-          </a>
-          <a
-            href={`mailto:${profile.email}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
-          >
-            Get in touch
-          </a>
-        </motion.div>
-
-        {/* Social links */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.75 }}
-          className="flex items-center justify-center gap-4"
-        >
-          {socialLinks.map(({ icon: Icon, href, label }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="flex items-center justify-center w-10 h-10 rounded-xl border border-white/10 bg-white/5 text-zinc-400 hover:text-white hover:border-white/25 hover:bg-white/10 transition-all"
-            >
-              <Icon className="w-4 h-4" />
-            </a>
-          ))}
-        </motion.div>
+      <div aria-hidden="true">
+        {SLOTS.map((slot) => (
+          <div key={slot.id} data-slot className={`doodle doodle-${slot.id}`}>
+            {slot.doodles.map((doodle, i) => (
+              <svg key={i} data-draw viewBox="-10 -12 220 220" className={i ? "is-alternate" : undefined}>
+                {doodle.map((s, j) => (
+                  <path key={j} d={s.d} stroke={s.color} strokeWidth={s.width} />
+                ))}
+              </svg>
+            ))}
+          </div>
+        ))}
       </div>
 
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-zinc-600"
+      <div className="doodle-title">
+        <p className="doodle-hi" aria-hidden="true">
+          Hi! I&apos;m
+        </p>
+        <svg
+          data-draw
+          data-name
+          className="doodle-name"
+          viewBox={`-6 -14 ${name.length * PITCH + 4} 172`}
+          aria-hidden="true"
+        >
+          {name.split("").map((char, i) => (
+            <g key={i} transform={`translate(${i * PITCH} ${[2, -5, 4, -2, 5, -4][i % 6]}) rotate(${[-3, 2, -1, 3, -2, 2][i % 6]} 50 70)`}>
+              {(LETTERS[char] ?? []).map((d, j) => (
+                <path key={j} d={d} stroke="var(--ink)" strokeWidth="20" />
+              ))}
+            </g>
+          ))}
+        </svg>
+      </div>
+
+      {/* Specks of paper showing through the wax */}
+      <div className="grain" aria-hidden="true" />
+
+      <div className="doodle-words">
+        <p className="doodle-role" aria-hidden="true">
+          {profile.title}
+        </p>
+        <a href="#projects" className="doodle-link">
+          come see what I made
+          <svg viewBox="0 0 60 50" aria-hidden="true">
+            <path d="M6 8C30 2 46 14 40 40M26 30L40 43L52 27" />
+          </svg>
+        </a>
+      </div>
+
+      <div aria-hidden="true">
+        <Crayon innerRef={crayonA} />
+        <Crayon innerRef={crayonB} />
+      </div>
+
+      <button
+        type="button"
+        className="doodle-pause"
+        onClick={toggle}
+        aria-label={paused ? "Keep drawing" : "Stop drawing"}
       >
-        <span className="text-xs tracking-widest uppercase">Scroll</span>
-        <motion.div animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}>
-          <ArrowDown className="w-4 h-4" />
-        </motion.div>
-      </motion.div>
-    </section>
+        {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+      </button>
+    </header>
   );
 }
