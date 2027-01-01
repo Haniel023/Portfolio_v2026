@@ -1,4 +1,25 @@
 {
+  "personal": {
+    "nickname": "Jeth",
+    "hello": "This is my scrapbook. Welcome!\n\nMy work has its own page, so this one is for everything else: the stories, the photos, and the small things that make me who I am.\n\nHave a look around and stay as long as you like.",
+    "portrait": null,
+    "slumbook": [
+      { "question": "Full name", "answer": "Jether Haniel De Leon" },
+      { "question": "Lives in", "answer": "Silang, Cavite" },
+      { "question": "Went to school at", "answer": "Adventist University of the Philippines" },
+      { "question": "Day job", "answer": "Full stack developer and system engineer" },
+      { "question": "Birthday", "answer": "" },
+      { "question": "Favorite food", "answer": "" },
+      { "question": "Favorite song", "answer": "" },
+      { "question": "Favorite movie or series", "answer": "" },
+      { "question": "On a free day, I", "answer": "" },
+      { "question": "Dream trip", "answer": "" },
+      { "question": "Happiest when", "answer": "" },
+      { "question": "Motto in life", "answer": "" }
+    ],
+    "favorites": [],
+    "snapshots": []
+  },
   "profile": {
     "name": "Jether Haniel De Leon",
     "title": "Full Stack Developer & System Engineer",

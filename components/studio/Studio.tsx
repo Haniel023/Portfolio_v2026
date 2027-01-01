@@ -6,22 +6,25 @@ import JethDevLogo from "@/components/JethDevLogo";
 import type { PortfolioContent } from "@/lib/content";
 import type { Media, Post } from "@/lib/posts";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import { ExperiencePanel, ProfilePanel, ProjectsPanel, SkillsPanel } from "./panels";
+import { ExperiencePanel, PersonalPanel, ProfilePanel, ProjectsPanel, SkillsPanel } from "./panels";
 import { refreshPages } from "./refresh";
 import PostsPanel from "./PostsPanel";
 import SignOut from "./SignOut";
+import InstallButton from "./InstallButton";
 import { removeUnused } from "./upload";
 
 const TABS = [
-  { id: "posts", label: "Human side" },
+  { id: "posts", label: "Stories" },
+  { id: "personal", label: "Scrapbook" },
   { id: "projects", label: "Projects" },
-  { id: "profile", label: "Profile" },
+  { id: "profile", label: "Work profile" },
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
 const PANELS = {
+  personal: PersonalPanel,
   projects: ProjectsPanel,
   profile: ProfilePanel,
   experience: ExperiencePanel,
@@ -29,7 +32,7 @@ const PANELS = {
 };
 
 const images = (content: PortfolioContent) =>
-  content.projects.map((p) => p.image).filter((image): image is Media => Boolean(image));
+  [...content.projects.map((p) => p.image), content.personal.portrait, ...content.personal.snapshots].filter((image): image is Media => Boolean(image));
 
 export default function Studio({ initialContent, initialPosts }: { initialContent: PortfolioContent; initialPosts: Post[] }) {
   const [tab, setTab] = useState<Tab>("posts");
@@ -75,8 +78,8 @@ export default function Studio({ initialContent, initialPosts }: { initialConten
     if (error) return notify(`It didn’t save: ${error.message}`, true);
     await removeUnused(images(saved), images(snapshot));
     setSaved(snapshot);
-    const fresh = await refreshPages("/", "/resume");
-    notify(fresh ? "Saved. Your portfolio is updated." : "Saved, but the site may take up to an hour to update.");
+    const fresh = await refreshPages("/", "/work", "/resume");
+    notify(fresh ? "Saved. Your site is updated." : "Saved, but the site may take up to an hour to update.");
   };
 
   const Panel = tab === "posts" ? null : PANELS[tab];
@@ -86,11 +89,12 @@ export default function Studio({ initialContent, initialPosts }: { initialConten
       <header className="studio-head">
         <JethDevLogo size="sm" />
         <nav aria-label="Studio">
+          <InstallButton />
           <Link href="/" target="_blank">
-            Portfolio
+            Scrapbook
           </Link>
-          <Link href="/human-side" target="_blank">
-            Human side
+          <Link href="/work" target="_blank">
+            Work
           </Link>
           <SignOut guard={() => !dirty || window.confirm("Log out without saving your changes?")} />
         </nav>
@@ -113,7 +117,7 @@ export default function Studio({ initialContent, initialPosts }: { initialConten
         {contentDirty && (Panel || !postDirty) && (
           <div className="save-bar">
             <button type="button" className="btn btn-ink" disabled={busy} onClick={save}>
-              {busy ? "Saving…" : "Save portfolio changes"}
+              {busy ? "Saving…" : "Save changes"}
             </button>
             <button
               type="button"

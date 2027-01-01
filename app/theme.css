@@ -28,14 +28,3 @@
   /* Uneven corners that make a border look drawn by hand */
   --wonky: 255px 18px 225px 20px / 20px 225px 18px 255px;
 }
-
-/* No visible scrollbars on any page, or on anything that scrolls inside one.
-   Everything still scrolls by wheel, touch and keyboard. */
-*,
-*::before,
-*::after {
-  scrollbar-width: none;
-}
-*::-webkit-scrollbar {
-  display: none;
-}

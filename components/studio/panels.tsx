@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { PortfolioContent, Project } from "@/lib/content";
-import { CrayonPicker, Field, ListField, RowTools, Toggle, UploadButton } from "./fields";
+import { CrayonPicker, Field, ListField, PhotosField, RowTools, Toggle, UploadButton } from "./fields";
 
 export interface PanelProps {
   content: PortfolioContent;
@@ -11,6 +11,101 @@ export interface PanelProps {
 
 const replace = <T,>(items: T[], index: number, patch: Partial<T>) =>
   items.map((item, i) => (i === index ? { ...item, ...patch } : item));
+
+export function PersonalPanel({ content, onChange }: PanelProps) {
+  const me = content.personal;
+  const set = (patch: Partial<typeof me>) => onChange({ ...content, personal: { ...me, ...patch } });
+  return (
+    <>
+      <section className="sheet panel">
+        <Field
+          label="Nickname"
+          value={me.nickname}
+          onChange={(nickname) => set({ nickname })}
+          hint="Written on the cover of the scrapbook."
+        />
+        <div className="field">
+          <span>Your picture</span>
+          {me.portrait && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={me.portrait.url} alt="" className="shot" />
+          )}
+          <div className="inline">
+            <UploadButton
+              label={me.portrait ? "Replace picture" : "Upload a picture"}
+              folder="personal"
+              onDone={([portrait]) => set({ portrait })}
+            />
+            {me.portrait && (
+              <button type="button" className="link" onClick={() => set({ portrait: null })}>
+                Remove
+              </button>
+            )}
+          </div>
+          <small>Without one, the scrapbook uses your work portrait.</small>
+        </div>
+        <Field
+          label="Hello letter"
+          rows={8}
+          value={me.hello}
+          onChange={(hello) => set({ hello })}
+          hint="Leave an empty line between paragraphs."
+        />
+      </section>
+
+      <h2>Slumbook</h2>
+      <p>Change the questions however you like. Ones without an answer stay hidden.</p>
+      <section className="sheet panel">
+        {me.slumbook.map((row, i) => (
+          <div key={i} className="slum-row">
+            <Field
+              label="Question"
+              value={row.question}
+              onChange={(question) => set({ slumbook: replace(me.slumbook, i, { question }) })}
+            />
+            <Field
+              label="Answer"
+              value={row.answer}
+              onChange={(answer) => set({ slumbook: replace(me.slumbook, i, { answer }) })}
+            />
+            <RowTools
+              items={me.slumbook}
+              index={i}
+              onChange={(slumbook) => set({ slumbook })}
+              name={row.question ? `“${row.question}”` : "this question"}
+            />
+          </div>
+        ))}
+        <button
+          type="button"
+          className="btn btn-small"
+          onClick={() => set({ slumbook: [...me.slumbook, { question: "", answer: "" }] })}
+        >
+          Add a question
+        </button>
+      </section>
+
+      <h2>Favorites and snapshots</h2>
+      <section className="sheet panel">
+        <ListField
+          label="Things I love"
+          by="comma"
+          rows={2}
+          value={me.favorites}
+          onChange={(favorites) => set({ favorites })}
+          hint="Separate with commas. Each one becomes a sticker."
+        />
+        <PhotosField
+          label="Snapshots"
+          folder="personal"
+          photos={me.snapshots}
+          onChange={(snapshots) => set({ snapshots })}
+          hint="Loose photos for the scrapbook. Photos that belong to a story go under Stories."
+        />
+      </section>
+    </>
+  );
+}
 
 export function ProfilePanel({ content, onChange }: PanelProps) {
   const p = content.profile;
@@ -22,7 +117,7 @@ export function ProfilePanel({ content, onChange }: PanelProps) {
           label="Name"
           value={p.name}
           onChange={(name) => set({ name })}
-          hint="The cover writes the first word in crayon."
+          hint="The work page writes the first word in crayon."
         />
         <Field label="Job title" value={p.title} onChange={(title) => set({ title })} />
       </div>

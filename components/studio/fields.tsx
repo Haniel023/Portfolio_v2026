@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import type { Media } from "@/lib/posts";
-import { uploadImage } from "./upload";
+import { uploadImage, type Folder } from "./upload";
 
 interface FieldProps {
   label: string;
@@ -136,13 +136,19 @@ export function UploadButton({
   onDone,
 }: {
   label: string;
-  folder: "projects" | "posts";
+  folder: Folder;
   multiple?: boolean;
   onDone: (media: Media[]) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
+
+  // You may keep typing while a picture uploads, so finish with the newest handler
+  const finish = useRef(onDone);
+  useEffect(() => {
+    finish.current = onDone;
+  });
 
   const upload = async (files: File[]) => {
     setError("");
@@ -156,7 +162,7 @@ export function UploadButton({
       setError(e instanceof Error ? e.message : "The upload failed.");
     }
     setProgress("");
-    if (done.length) onDone(done);
+    if (done.length) finish.current(done);
   };
 
   return (
@@ -181,6 +187,45 @@ export function UploadButton({
           {error}
         </p>
       )}
+    </div>
+  );
+}
+
+/** Photos with captions that can be added, moved and removed. */
+export function PhotosField({
+  label,
+  hint,
+  photos,
+  folder,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  photos: Media[];
+  folder: Folder;
+  onChange: (photos: Media[]) => void;
+}) {
+  return (
+    <div className="field">
+      <span>{label}</span>
+      {photos.length > 0 && (
+        <ul className="photo-list">
+          {photos.map((photo, i) => (
+            <li key={photo.url}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo.url} alt="" />
+              <Field
+                label={`Caption ${i + 1}`}
+                value={photo.caption ?? ""}
+                onChange={(caption) => onChange(photos.map((p, j) => (j === i ? { ...p, caption } : p)))}
+              />
+              <RowTools items={photos} index={i} onChange={onChange} name={`photo ${i + 1}`} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <UploadButton label="Add photos" folder={folder} multiple onDone={(added) => onChange([...photos, ...added])} />
+      {hint && <small>{hint}</small>}
     </div>
   );
 }

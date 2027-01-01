@@ -34,6 +34,7 @@
   cursor: default;
 }
 .studio .btn {
+  justify-self: start;
   rotate: 0deg;
   cursor: pointer;
 }
@@ -73,6 +74,13 @@
 .studio-tabs button:nth-child(3) { --c: var(--crayon-yellow); }
 .studio-tabs button:nth-child(4) { --c: var(--fern); }
 .studio-tabs button:nth-child(5) { --c: var(--sage); }
+.studio-tabs button:nth-child(6) { --c: var(--sand); }
+.slum-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: end;
+  gap: 0.8rem;
+}
 .studio-tabs button {
   box-shadow: inset 0 -6px var(--c);
 }
@@ -387,6 +395,12 @@ button.row-title:hover {
   padding: 0.7em 0.9em;
 }
 @media (max-width: 640px) {
+  .slum-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    background: var(--line) no-repeat bottom / 100% 8px;
+  }
   .pair {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -397,8 +411,14 @@ button.row-title:hover {
     width: 4.5rem;
     height: 4.5rem;
   }
+  .studio-head {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
   .studio-head nav {
-    gap: 0.9rem;
-    font-size: 1.05rem;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    font-size: 1.15rem;
+    white-space: nowrap;
   }
 }
